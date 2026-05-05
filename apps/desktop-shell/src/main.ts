@@ -1,4 +1,18 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+/*
+  Linux AppImage launch fix.
+
+  Some Linux systems reject Electron's chrome-sandbox inside AppImage mounts.
+  Disable the setuid sandbox for Linux desktop builds so the AppImage opens
+  normally when users double-click or run it from terminal.
+*/
+if (process.platform === "linux") {
+  app.commandLine.appendSwitch("no-sandbox");
+  app.commandLine.appendSwitch("disable-setuid-sandbox");
+}
+
+
+
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
@@ -18,6 +32,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const VITE_DEV_URL = "http://127.0.0.1:5173";
+const PACKAGED_RENDERER_INDEX = path.resolve(
+  __dirname,
+  "../../../apps/ui/dist/index.html"
+);
 const TERMINAL_WORKER_PATH = path.resolve(
   __dirname,
   "../../../packages/terminal-service/dist/worker.js"
@@ -2138,7 +2156,22 @@ function createMainWindow() {
     mainWindow = null;
   });
 
-  mainWindow.loadURL(VITE_DEV_URL);
+  const rendererIndex = path.join(
+    app.getAppPath(),
+    "apps",
+    "ui",
+    "dist",
+    "index.html"
+  );
+
+  if (app.isPackaged || process.env.APPIMAGE) {
+    void mainWindow.loadFile(rendererIndex).catch((error) => {
+      console.error("Failed to load packaged Atlas Studio UI:", error);
+      console.error("Expected renderer file:", rendererIndex);
+    });
+  } else {
+    void mainWindow.loadURL(VITE_DEV_URL);
+  }
 }
 
 ipcMain.handle("workspace:open-folder", async () => {

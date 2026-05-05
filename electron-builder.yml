@@ -1,0 +1,31 @@
+appId: com.atlascoresystems.atlasstudio
+productName: Atlas Studio
+copyright: Copyright © 2026 Atlas Core Systems
+asar: false
+afterPack: ./scripts/after-pack.cjs
+
+directories:
+  output: release
+
+files:
+  - package.json
+  - apps/desktop-shell/dist/**
+  - apps/ui/dist/**
+  - packages/terminal-service/dist/**
+  - "!**/*.map"
+
+extraMetadata:
+  main: apps/desktop-shell/dist/main.js
+
+linux:
+  executableName: atlas-studio
+  target:
+    - target: AppImage
+      arch:
+        - x64
+  category: Development
+  maintainer: Atlas Core Systems <jason@atlascoresystem.com.au>
+  synopsis: Local-first AI coding workspace
+  description: Local-first AI coding workspace with GGUF model loading, context-aware chat, approved AI actions, terminal, editor, and extensions.
+
+artifactName: "${productName}-${version}-linux-${arch}.${ext}"

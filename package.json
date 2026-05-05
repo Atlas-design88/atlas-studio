@@ -6,14 +6,23 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "build:appimage": "pnpm --filter @atlas/terminal-service build && pnpm --filter @atlas/ui build && pnpm --filter @atlas/desktop-shell build && electron-builder --linux AppImage --x64"
   },
   "devDependencies": {
+    "electron": "41.3.0",
+    "electron-builder": "^26.8.1",
     "typescript": "^5.9.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "electron"
     ]
-  }
+  },
+  "description": "Local-first AI coding workspace with GGUF model loading, context-aware chat, approved AI actions, terminal, editor, and extensions.",
+  "author": {
+    "name": "Atlas Core Systems",
+    "email": "jason@atlascoresystem.com.au"
+  },
+  "license": "MIT"
 }
